@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAB – TERRAFORM with VIRTUALBOX & DOCKER</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* Header Banner */
+    .banner {
+      background: linear-gradient(135deg, #0f3460 0%, #16213e 50%, #1a1a2e 100%);
+      color: white;
+      padding: 40px 0 30px;
+      text-align: center;
+      border-bottom: 4px solid #e94560;
+    }
+    .banner .badge {
+      display: inline-block;
+      background: #e94560;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .banner h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .banner .subtitle {
+      font-size: 1rem;
+      opacity: 0.75;
+      font-style: italic;
+    }
+    .banner .time-badge {
+      display: inline-block;
+      margin-top: 14px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      padding: 5px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Container */
+    .container {
+      max-width: 960px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+
+    /* Section cards */
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(90deg, #0f3460, #16213e);
+      color: white;
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header .icon {
+      font-size: 1.2rem;
+    }
+    .card-body {
+      padding: 22px 24px;
+    }
+
+    /* Section heading */
+    h2.section-title {
+      color: #0f3460;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e94560;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    ul.styled {
+      padding-left: 20px;
+    }
+    ul.styled li {
+      margin-bottom: 8px;
+    }
+    ul.styled li strong {
+      color: #0f3460;
+    }
+
+    /* Highlight box */
+    .highlight-box {
+      background: #fff8e1;
+      border-left: 4px solid #f9a825;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 0.95rem;
+    }
+    .highlight-box.info {
+      background: #e3f2fd;
+      border-color: #1565c0;
+    }
+    .highlight-box.danger {
+      background: #fce4ec;
+      border-color: #c62828;
+    }
+    .highlight-box.success {
+      background: #e8f5e9;
+      border-color: #2e7d32;
+    }
+
+    /* HOW CAN WE DO THAT */
+    .how-box {
+      background: linear-gradient(135deg, #0f3460, #e94560);
+      color: white;
+      border-radius: 10px;
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin: 18px 0;
+    }
+
+    /* Main requirements table */
+    .lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.93rem;
+    }
+    .lab-table th {
+      background: #0f3460;
+      color: white;
+      padding: 12px 14px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .lab-table th:first-child { width: 50px; text-align: center; border-radius: 8px 0 0 0; }
+    .lab-table th:last-child { width: 90px; text-align: center; border-radius: 0 8px 0 0; }
+    .lab-table td {
+      padding: 12px 14px;
+      vertical-align: top;
+      border-bottom: 1px solid #e8eaf6;
+    }
+    .lab-table tr:nth-child(even) td { background: #f7f8fc; }
+    .lab-table tr:hover td { background: #eef0fb; }
+    .lab-table td:first-child {
+      text-align: center;
+      font-weight: 700;
+      color: #e94560;
+      font-size: 1.1rem;
+    }
+    .lab-table td:last-child {
+      text-align: center;
+    }
+
+    /* Section separator rows */
+    .section-row td {
+      background: linear-gradient(90deg, #0f3460 0%, #16213e 100%) !important;
+      color: white !important;
+      font-weight: 700 !important;
+      font-size: 0.95rem;
+      padding: 10px 14px !important;
+      letter-spacing: 0.5px;
+    }
+
+    /* Sub-row styling */
+    .sub-row td:first-child {
+      color: #888;
+      font-size: 0.8rem;
+    }
+
+    /* Code / command blocks */
+    .code-block {
+      background: #1a1a2e;
+      color: #a8ff78;
+      font-family: 'Courier New', monospace;
+      font-size: 0.88rem;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 8px 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border-left: 3px solid #e94560;
+    }
+
+    /* Tag badges */
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin: 2px;
+    }
+    .tag.blue { background: #e3f2fd; color: #1565c0; }
+    .tag.red { background: #fce4ec; color: #c62828; }
+    .tag.green { background: #e8f5e9; color: #2e7d32; }
+    .tag.orange { background: #fff3e0; color: #e65100; }
+
+    /* Checkbox placeholder */
+    .checkbox-empty {
+      display: inline-block;
+      width: 22px; height: 22px;
+      border: 2px solid #0f3460;
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 28px;
+      color: #666;
+      font-size: 0.88rem;
+      border-top: 1px solid #e0e0e0;
+      margin-top: 10px;
+    }
+    .footer strong { color: #0f3460; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .banner h1 { font-size: 1.35rem; }
+      .lab-table th, .lab-table td { padding: 8px 8px; font-size: 0.85rem; }
+    }
+
+    mark { background: #fff176; padding: 0 2px; border-radius: 3px; }
+    u { text-decoration-color: #e94560; }
+  </style>
+</head>
+<body>
+
+<!-- ===================== BANNER ===================== -->
+<div class="banner">
+  <div class="badge">Bài thực hành</div>
+  <h1>LAB – TERRAFORM with VIRTUALBOX &amp; DOCKER</h1>
+  <div class="subtitle">Infrastructure as Code (IaC) – Basic Level</div>
+  <div class="time-badge">⏱ Thời gian thực hiện: 90 phút</div>
+</div>
+
+<div class="container">
+
+  <!-- ===================== XÂY DỰNG TÌNH HUỐNG ===================== -->
+  <div class="card">
+    <div class="card-header"><span class="icon">🎯</span> XÂY DỰNG TÌNH HUỐNG</div>
+    <div class="card-body">
+      <p>Bạn là <strong>IT của một công ty</strong>. Cấp trên giao nhiệm vụ:</p>
+      <ul class="styled" style="margin-top:12px;">
+        <li>Trong vòng <strong>30 phút</strong> <mark><strong>PHẢI có 10 container NGINX</strong> giống nhau</mark> và <strong>02 VMs</strong> có cấu hình giống nhau trên VirtualBox cho <strong>các DEV sử dụng để test</strong> một dự án cho khách hàng ở xa (<em>REMOTE – VD: USA</em>).</li>
+        <li>Sau khi hoàn thành dự án <strong>XÓA các CONTAINER đã tạo</strong>.</li>
+      </ul>
+      <div class="how-box">❓ HOW CAN WE DO THAT?</div>
+    </div>
+  </div>
+
+  <!-- ===================== MỤC TIÊU ===================== -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📌</span> MỤC TIÊU CHÍNH</div>
+    <div class="card-body">
+      <ul class="styled">
+        <li>Tìm hiểu và sử dụng <strong>Terraform</strong> – Infrastructure as Code (IaC) <span class="tag blue">Basic</span></li>
+        <li>Giúp sinh viên làm quen với <strong>Docker Desktop &amp; Container</strong> trong Docker</li>
+      </ul>
+      <div class="highlight-box info" style="margin-top:14px;">
+        📖 <strong>More:</strong> <a href="https://www.youtube.com/watch?v=hBwLqoVQazI&ab_channel=CSC-ValueAddedDistributor" target="_blank">Morpheus Data – Giải pháp Hybrid Cloud: Order S3aas trên Morpheus (YouTube)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== YÊU CẦU CHUNG ===================== -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📋</span> PHẦN THỰC HÀNH LAB CỦA SINH VIÊN</div>
+    <div class="card-body">
+      <h2 class="section-title">📌 Yêu cầu chung</h2>
+      <ul class="styled">
+        <li><strong>Ngồi và thực hiện bài LAB theo nhóm</strong></li>
+        <li>Trong quá trình làm <strong>chỉ được trao đổi trong nội bộ nhóm</strong> &amp; không được trao đổi với bất kỳ ai khác</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===================== BẢNG NHIỆM VỤ ===================== -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📊</span> BẢNG NHIỆM VỤ THỰC HÀNH</div>
+    <div class="card-body" style="padding: 0;">
+      <table class="lab-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Yêu cầu &amp; Thao tác</th>
+            <th>Kết quả</th>
+            <th>Nhận xét</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- Row 1: Cấu hình máy -->
+          <tr>
+            <td>1</td>
+            <td><strong>Ghi cấu hình máy của SV</strong></td>
+            <td>
+              Processer: 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz (1.80 GHz)<br>
+              Ram: 16.0 GB (15.7 GB usable)
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+          <tr class="sub-row">
+            <td>–</td>
+            <td><strong>Ghi nhận Version của Terraform trên máy tính</strong></td>
+            <td>
+              Cấu hình: <code>terraform -v</code><br>
+              <div class="code-block">Terraform v1.14.7
+on windows_amd64</div>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <!-- Section A -->
+          <tr class="section-row">
+            <td colspan="4">🅐 THỰC HÀNH TERRAFORM với VIRTUALBOX &nbsp;&nbsp;|&nbsp;&nbsp; <u>Yêu cầu:</u></td>
+          </tr>
+
+          <!-- A - Yêu cầu: Mô tả -->
+          <tr>
+            <td></td>
+            <td colspan="3">
+              <div class="highlight-box">
+                <strong>Sử dụng Terraform để tạo cùng lúc 2 VM có cấu hình giống nhau trên VirtualBox</strong><br>
+                <span class="tag red">MỖI thành viên trong nhóm chọn 1 image KHÁC NHAU sau cho các images của các thành viên KHÔNG TRÙNG NHAU</span>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Row 2: Tạo project VirtualBox -->
+          <tr>
+            <td>2</td>
+            <td>
+              Tạo 01 <strong>project Terraform</strong> có tên là<br>
+              <code>TFVBNHOM<mark>(X)</mark>TENSV</code><br>
+              có chức năng <mark><strong>tạo cùng lúc 2 VM</strong></mark> (Tên VM là <strong>VM_TENSV_(Y)</strong>) có cấu hình giống nhau<br>
+              <strong>(2 CPU, Memory: 2GB)</strong> trên VirtualBox<br><br>
+              <u>Với:</u><br>
+              <strong>(X)</strong>: là tên của nhóm<br>
+              <strong>(Y)</strong>: là số thứ tự máy ảo<br><br>
+              <u>VD</u>: Máy SV <strong>ANH</strong> sẽ tạo project Terraform tên là <code>TFVBNHOM4ANH</code><br>
+              → VM 1: <code>VM_ANH_1</code> &nbsp;|&nbsp; VM 2: <code>VM_ANH_2</code>
+            </td>
+            <td>
+              Trình bày file <strong>main.tf</strong> và kết quả<br><br>
+              <em>[Screenshot file main.tf]</em><br><br>
+              <strong>Kết quả:</strong><br>
+              <em>Vm1: [Screenshot]</em><br>
+              <em>Vm2: [Screenshot]</em>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td><strong>So sánh thời gian và kết quả thực hiện của 2 máy</strong></td>
+            <td>
+              Thời gian để cả hai máy cài đặt và tạo lần lượt là <strong>4 phút 20s</strong> và <strong>4 phút 40 giây</strong>.<br>
+              Trong đó thời gian cài đặt máy 2 nhanh hơn máy 1 là <strong>20 giây</strong>.
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td><strong>Xóa 02 VM vừa tạo</strong></td>
+            <td>
+              Trình bày <strong>LỆNH Terraform</strong> và kết quả sau khi chạy:<br>
+              <div class="code-block">terraform destroy -refresh=false</div>
+              <em>[Screenshot kết quả destroy]</em>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td><strong>So sánh các kết quả trên máy trong cùng nhóm</strong></td>
+            <td></td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <!-- Section B -->
+          <tr class="section-row">
+            <td colspan="4">🅑 THỰC HÀNH TERRAFORM với DOCKER</td>
+          </tr>
+
+          <!-- B1 -->
+          <tr class="section-row" style="background: linear-gradient(90deg, #1a237e, #283593) !important;">
+            <td colspan="4" style="font-size:0.88rem;">
+              <u>Yêu cầu B1:</u> Sử dụng Terraform để tạo 01 Container chạy NGINX trên Docker.&nbsp;
+              <span class="tag orange" style="font-size:0.8rem;">LƯU Ý: KHÔNG được sử dụng địa chỉ liên quan đến LOCALHOST hoặc 127.0.0.x</span>
+            </td>
+          </tr>
+
+          <tr>
+            <td>3</td>
+            <td>
+              Mỗi máy tạo 01 project Terraform có tên là<br>
+              <code>TFDK1NHOM<mark>(X)</mark>TENSV</code><br>
+              có chức năng <mark><strong>tạo 01 container NGINX</strong></mark> có tên là<br>
+              <strong>CON_NGINX_VAA_MAY_TENSV</strong><br><br>
+              <u>Với:</u><br>
+              <strong>(X)</strong>: là tên của nhóm<br><br>
+              <u>VD</u>: Máy ban <strong>VAN</strong> của nhóm 4 sẽ tạo project là <code>TFDK1NHOM4VAN</code><br>
+              → Container: <code>CON_NGINX_VAA_MAY_VAN</code>
+            </td>
+            <td>
+              Trình bày file <strong>main.tf</strong> và kết quả chạy của Container<br><br>
+              <em>[Screenshot file main.tf]</em><br><br>
+              <strong>Kết quả &amp; Trong Docker:</strong><br>
+              <em>[Screenshot kết quả]</em>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td>Dùng <strong>lệnh của Terraform</strong> để <strong>XÓA</strong> container vừa tạo</td>
+            <td>
+              <div class="code-block">terraform destroy</div>
+              <em>[Screenshot kết quả destroy]</em>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td>Chụp màn hình truy cập trang chủ NGINX trên các container</td>
+            <td><em>[Screenshot trang chủ NGINX]</em></td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td>So sánh thời gian và kết quả thực hiện với các máy trong nhóm</td>
+            <td>
+              <div class="code-block">docker_image.nginx: Creating...
+docker_image.nginx: Still creating... [00m10s elapsed]
+docker_image.nginx: Still creating... [00m20s elapsed]
+docker_image.nginx: Still creating... [00m30s elapsed]
+docker_image.nginx: Creation complete after 33s
+[id=sha256:dec7a90bd0973b076832dc56933fe876bc014929...]
+
+docker_container.nginx: Creating...
+docker_container.nginx: Creation complete after 1s
+[id=73619b0387fdc9b398c40865ef46765e795dfc6d18...]</div>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <!-- B2 -->
+          <tr class="section-row" style="background: linear-gradient(90deg, #1a237e, #283593) !important;">
+            <td colspan="4" style="font-size:0.88rem;">
+              <u>Yêu cầu B2:</u> Sử dụng Terraform để tạo cùng lúc các Container chạy NGINX trên Docker.&nbsp;
+              <span class="tag orange" style="font-size:0.8rem;">MỖI thành viên trong nhóm chọn 1 image KHÁC NHAU sau cho các images của các thành viên KHÔNG TRÙNG NHAU</span>
+            </td>
+          </tr>
+
+          <tr>
+            <td>4</td>
+            <td>
+              Mỗi SV tạo 01 project Terraform có tên là<br>
+              <code>TFDK2NHOM<mark>(X)</mark>TENSV</code><br>
+              có chức năng <mark><strong>tạo 06 (SÁU) container NGINX cùng lúc bằng Terraform</strong></mark><br><br>
+              <u>Với:</u><br>
+              <strong>(X)</strong>: là tên của nhóm<br><br>
+              <u>VD</u>: SV <strong>TRAN</strong> của nhóm 5 sẽ tạo project là <code>TFDK2NHOM5TRAN</code><br>
+              Container trên máy TRAN tên là:
+              <ul class="styled" style="margin-top:6px;">
+                <li><code>CON_NGINX_VAA_MAY_TRAN-1</code></li>
+                <li><code>CON_NGINX_VAA_MAY_TRAN-2</code></li>
+                <li>...</li>
+                <li><code>CON_NGINX_VAA_MAY_TRAN-6</code></li>
+              </ul>
+            </td>
+            <td>
+              <strong>Kết quả &amp; Trong Docker:</strong><br>
+              <em>[Screenshot danh sách 6 containers]</em>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td>Dùng <strong>lệnh của Terraform</strong> để <strong>XÓA</strong> các container vừa tạo</td>
+            <td>
+              <div class="code-block">terraform destroy</div>
+              <em>[Screenshot kết quả]</em>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td>Chụp màn hình truy cập trang chủ NGINX trên các container</td>
+            <td>
+              Container 1, 2, 3, 4, 5, 6:<br>
+              <em>[Screenshot từng trang chủ NGINX]</em>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr class="sub-row">
+            <td>–</td>
+            <td>So sánh thời gian và kết quả thực hiện với các máy trong nhóm</td>
+            <td>
+              <div class="code-block">docker_image.nginx: Creation complete after 32s [...]
+docker_container.nginx[1]: Creating...
+docker_container.nginx[4]: Creating...
+docker_container.nginx[0]: Creating...
+docker_container.nginx[5]: Creating...
+docker_container.nginx[2]: Creating...
+docker_container.nginx[3]: Creating...
+docker_container.nginx[5]: Creation complete after 1s [...]
+docker_container.nginx[1]: Creation complete after 1s [...]
+docker_container.nginx[0]: Creation complete after 1s [...]
+docker_container.nginx[3]: Creation complete after 2s [...]
+docker_container.nginx[2]: Creation complete after 2s [...]
+docker_container.nginx[4]: Creation complete after 2s [...]</div>
+            </td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <!-- B3 -->
+          <tr class="section-row" style="background: linear-gradient(90deg, #1a237e, #283593) !important;">
+            <td colspan="4" style="font-size:0.88rem;"><u>Yêu cầu B3:</u></td>
+          </tr>
+
+          <tr>
+            <td>5</td>
+            <td>
+              Mỗi máy tạo 01 project Terraform có tên là<br>
+              <code>TFDK3NHOM<mark>(X)</mark>TENSV</code><br>
+              có chức năng <mark><strong>tạo 01 container NGINX</strong></mark> có tên là<br>
+              <strong>CON_NGINX_VAA_MAY_TENSV</strong> bằng Terraform<br><br>
+              <u>Với:</u><br>
+              <strong>(X)</strong>: là tên của nhóm<br><br>
+              <u>VD</u>: Máy ban <strong>VAN</strong> của nhóm 4 sẽ tạo project là <code>TFDK1NHOM4VAN</code><br>
+              → Container: <code>CON_NGINX_VAA_MAY_VAN</code><br><br>
+              <strong>CONTAINER này có thêm các chức năng sau:</strong>
+              <ul class="styled" style="margin-top:8px;">
+                <li>Chứa 01 trang WEB lấy từ <strong>GitHub của mỗi Sinh Viên</strong></li>
+                <li><strong>Nội dung trang Web đó là TOÀN BỘ BÀI LAB NÀY</strong></li>
+              </ul>
+            </td>
+            <td></td>
+            <td><span class="checkbox-empty"></span></td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td colspan="3"><em>(Ô để trống cho SV điền kết quả)</em></td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== LƯU Ý NỘP BÀI ===================== -->
+  <div class="card">
+    <div class="card-header"><span class="icon">⚠️</span> LƯU Ý NỘP BÀI</div>
+    <div class="card-body">
+      <div class="highlight-box danger">
+        <ul class="styled">
+          <li>01 SV đại diện nhóm hoặc <strong>Nhóm trưởng</strong> tổng hợp bài của các thành viên &amp; <strong>nộp bài khi hết thời gian qua email cho GV</strong>.</li>
+          <li>Tiêu đề Email là: <strong>Nhóm X nộp bài LAB TERRAFORM</strong></li>
+          <li><strong>Thời gian nhận trên Email của GV tính là thời gian nộp bài.</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<div class="footer">
+  <strong>........................... END .................................</strong><br>
+  <span style="font-size:0.8rem; color:#999;">LAB 3.1 – Terraform with Docker | Lớp T6</span>
+</div>
+
+</body>
+</html>
